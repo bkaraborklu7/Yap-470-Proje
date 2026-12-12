@@ -1,0 +1,45 @@
+{
+  "assignment": "U4",
+  "method": "decision tree (top 5 features)",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease kopyası; lisans: yazarların Hugging Face sürümüne göre CC BY-SA 3.0, Kaggle'da 'Unknown'; Mohanty, Hughes, Salathé 2016): yaprak görüntüleri, 16.011 örnek, 10 sınıf (373-3.208, yaklaşık 8,6 kat dengesizlik)",
+  "feature_extraction": "ImageNet üzerinde önceden eğitilmiş ResNet18'in son sınıflandırma katmanı atılarak elde edilen 512 boyutlu gömme (224x224, ImageNet normalizasyonu); ağaç için ölçekleme yapılmadı",
+  "split": "%70/%10/%20 eğitim/doğrulama/test, sınıfa göre tabakalı, SEED=470 (U2/U3 ile aynı bölme); max_depth ve class_weight doğrulama macro F1'ine göre seçildi, test bir kez kullanıldı",
+  "metrics": {
+    "f1_macro": 0.5664,
+    "accuracy": 0.6303,
+    "roc_auc": 0.7634
+  },
+  "hyperparameters": {
+    "max_depth": 20,
+    "class_weight": "none",
+    "min_samples_leaf": 1,
+    "top_5_features": [
+      "emb_68",
+      "emb_497",
+      "emb_293",
+      "emb_70",
+      "emb_233"
+    ],
+    "criterion": "entropy",
+    "depth_curve_val_f1_macro": {
+      "1": 0.0764,
+      "2": 0.1915,
+      "3": 0.3563,
+      "4": 0.3907,
+      "5": 0.4227,
+      "6": 0.4652,
+      "8": 0.5046,
+      "10": 0.5373,
+      "14": 0.5352,
+      "20": 0.552,
+      "-1": 0.552
+    },
+    "top5_only_val_f1_macro": 0.3195,
+    "comparison_test_f1_macro": {
+      "decision_tree": 0.5664,
+      "logistic_regression_U3": 0.925,
+      "knn_U2": 0.871
+    }
+  },
+  "comment": "Karar ağacı (entropi, max_depth=20, class_weight=none) test macro F1'de 0,566'da kaldı; aynı bölmede lojistik regresyon (U3) 0,925, kNN (U2) 0,871 almıştı. Bank Marketing'den farklı olarak doğrulama eğrisi tepe yapmadı: derinlik 10'dan sonra 0,54-0,55'te düzleşti, eğitim F1'i ise 1,000'e çıktı, yani ağaç ezberliyor ama sığ ağaç da 10 sınıfı ayıramıyor; class_weight='balanced' da işe yaramadı (0,545). Nedeni bence ResNet18 gömmelerinde sınıf bilgisinin tek tek boyutlarda değil birçok boyutun birleşiminde olması: önem 512 boyutun 488'ine yayıldı, ilk 5 boyut toplam önemin yalnızca %28'ini taşıdı; her düğümde tek bir boyuta eşik koyan ağaç bunu yakalayamıyor, bütün boyutların ağırlıklı toplamına bakan lojistik regresyon yakalıyor. Bunu denetlemek için yalnızca en önemli 5 boyutla ağaç kurdum: doğrulama macro F1'i 0,552'den 0,320'ye düştü, yani Bank'taki gibi 'en önemli 5 öznitelik' burada anlamlı bir özet değil ve proje için en iyi model lojistik regresyon olarak kalıyor. En zayıf sınıf U2-U3'te olduğu gibi yine Early blight oldu (F1 0,310)."
+}

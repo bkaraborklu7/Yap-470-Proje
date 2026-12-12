@@ -1,0 +1,20 @@
+{
+  "method": "PyTorch MLP (2 gizli katman)",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease kopyası; Mohanty, Hughes, Salathé 2016): 10 sınıf, ResNet18 512 boyutlu embedding; U2-U6 ile aynı %70/%10/%20 stratified split, SEED=470",
+  "feature_dimension": 512,
+  "n_samples": 16011,
+  "hyperparameters": {
+    "hidden": [
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "lr": 0.001,
+    "epochs": 15,
+    "early_stopping_patience": 4
+  },
+  "metrics": {
+    "val_macro_f1": 0.9337
+  },
+  "comment": "Sınıflar dengesiz olduğu için (373-3.208 örnek) küçük sınıfları da eşit sayan macro F1'i kullandım. MLP (128-64, dropout 0,2, lr 0,001, Adam, CrossEntropyLoss) 15. epoch'ta erken durdu, en iyi epoch 11 oldu; validation macro F1 0,934, test 0,937 ile logistic regression (0,925) ve linear SVM'i (0,922) geçti ama U6'daki RBF SVM'in (0,952) altında kaldı. Train loss 0,05'e inerken validation loss 0,17 civarında yataylaştı; bu, modelin train verisini ezberlemeye başladığını gösteriyor, erken durdurma olmasaydı daha da overfit edecekti. En zor sınıf yine Early blight (F1 0,874). Sonucu parametre sayısını elle hesaplayıp (74.570) çıktıyla karşılaştırarak ve validation ile test F1'inin birbirine yakın çıkmasıyla denetledim. "
+}

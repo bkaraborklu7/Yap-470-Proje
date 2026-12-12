@@ -1,0 +1,47 @@
+{
+  "project_stage": "aşama 4: bir derin yöntem + tüm yöntemlerin karşılaştırması",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease; Hughes ve Salathé 2015, CC BY-SA 3.0): 16.011 görüntü, 10 sınıf (373-3.208 örnek); U2-U9 ile aynı %70/%10/%20 tabakalı bölme, SEED=470 (11.207 / 1.601 / 3.203). Klasik yöntemler ve kümeleme ImageNet'te önceden eğitilmiş ResNet18'in 512 boyutlu dondurulmuş gömmeleri üzerinde.",
+  "deep_method": {
+    "architecture": "CNN: ImageNet ön eğitimli ResNet18 ince ayarı (torchvision IMAGENET1K_V1, bütün katmanlar, fc 512 -> 10), 224x224 RGB görüntüler",
+    "hyperparameters": "AdamW (gövde lr 1e-4, fc lr 1e-3, weight decay 1e-4), batch 64, en çok 6 epoch, doğrulama kaybında erken durdurma (patience 2, en iyi epoch 4), veri artırma (RandomResizedCrop 0.8-1.0, yatay/dikey çevirme, ColorJitter 0.2), AMP, çapraz entropi; 11.181.642 parametre",
+    "val_macro_f1": 0.9894,
+    "time_s": 389
+  },
+  "all_methods": [
+    {
+      "method": "kNN",
+      "val_macro_f1": 0.855
+    },
+    {
+      "method": "decision tree",
+      "val_macro_f1": 0.552
+    },
+    {
+      "method": "RF",
+      "val_macro_f1": 0.7874
+    },
+    {
+      "method": "GB",
+      "val_macro_f1": 0.906
+    },
+    {
+      "method": "SVM",
+      "val_macro_f1": 0.9513
+    },
+    {
+      "method": "MLP",
+      "val_macro_f1": 0.9398
+    },
+    {
+      "method": "deep method",
+      "val_macro_f1": 0.9894
+    }
+  ],
+  "unsupervised_on_your_data": {
+    "embedding": "ResNet18 512 boyutlu gömme -> PCA(50) (eğitimde uyarlandı, açıklanan varyans 0.77); k-means (n_init=10) doğrulama kümesinde (1.601 görüntü)",
+    "k": 10,
+    "silhouette": 0.0807,
+    "ARI": 0.3362
+  },
+  "comment": "Gözetimli yöntemlerde kazanan ResNet18 ince ayarı oldu (doğrulama macro F1 0,989); dondurulmuş gömmeler üzerinde en iyi klasik model RBF SVM (0,951), onu MLP (0,940) ve GB (0,906) izledi, tek karar ağacı (0,552) ise 512 boyutlu gömmede tek tek boyutlara bölündüğü için en geride kaldı. İnce ayar, ayırt edici bilginin ince leke dokusunda olduğu yaprak görüntülerinde temsili veriye uyarladığı için kazandı; bedeli 165 bin yerine 11,2 milyon parametre ve GPU'da yaklaşık 6,5 dakika eğitim. Kümeler sınıflarla yalnızca kısmen örtüştü: aynı gömmede k=10 k-means ARI 0.34, NMI 0.46, Ward ARI 0.31; siluet her k'da düşük kaldı (0.07-0.10) ve en iyi siluet k=3'te çıktı, yani gömme uzayında 10 ayrık küme yok. Ders verisinde (Fashion-MNIST, PCA(50)) k-means ARI 0.38 idi; ImageNet gömmeleri sınıfları gözetimli ayırmaya yetecek bilgiyi taşısa da Öklid uzaklığında hastalıklar küresel kümeler oluşturmuyor ve hiçbir kümede çoğunluk olamayan sınıflar (Tomato_Early_blight, Tomato_Leaf_Mold, Tomato__Target_Spot, Tomato__Tomato_mosaic_virus) bunu gösteriyor. k'yı ARI ile seçmedim: siluet k=3'ü önerdi, formdaki k=10 ise ders verisindeki karşılaştırmayla aynı olsun diye gerçek sınıf sayısı; kümelemede etiketleri yalnızca ARI/NMI için kullandım ve tablodaki gözetimli değerleri önceki haftaların defter çıktılarıyla karşılaştırarak denetledim."
+}

@@ -1,0 +1,22 @@
+{
+  "project_data_type": "görüntü",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease; Hughes ve Salathé 2015, CC BY-SA 3.0): 16.011 görüntü, 10 sınıf; U2-U8 ile aynı %70/%10/%20 stratified split, SEED=470 (11.207 / 1.601 / 3.203)",
+  "applied": "Görüntü projesi olduğu için proje 4. aşamasının derin model planı: ana model, ImageNet'te önceden eğitilmiş ResNet18'in domates görüntüleri üzerinde ince ayarı. Planın ilk adımını U8 Part B'de çalıştırdım; 4. aşamada aynı modele Grad-CAM (modelin yaprağa mı arka plana mı baktığı) ve neredeyse kopya görüntü denetimi ekleyeceğim.",
+  "representation_or_architecture": "ResNet18 (torchvision IMAGENET1K_V1), bütün katmanlar ince ayar, son katman fc 512 -> 10 sınıf. Girdi: 224x224 RGB, ImageNet ortalama/std ile normalizasyon; eğitimde veri artırma (RandomResizedCrop 0.8-1.0, yatay/dikey çevirme, ColorJitter 0.2). Kayıp: çapraz entropi; AdamW (gövde lr 1e-4, fc lr 1e-3, weight decay 1e-4), batch 64, karışık hassasiyet (AMP), doğrulama kaybında erken durdurma (patience 2).",
+  "hyperparameters": {
+    "model": "ResNet18 ince ayar (11.181.642 parametre)",
+    "epochs": 6,
+    "best_epoch": 4,
+    "lr": "1e-4 (gövde) / 1e-3 (fc)",
+    "max_len": "uygulanmaz (görüntü, 224x224)",
+    "batch_size": 64
+  },
+  "metrics": {
+    "val_macro_f1": 0.9894,
+    "val_accuracy": 0.9894,
+    "test_macro_f1": 0.99,
+    "time_s": 389
+  },
+  "comparison_with_class_data": "Ders verisinde: TF-IDF + LinearSVC 0.942, Embedding + LR 0.919, ince ayar 0.925; ince ayar (1.500 örnek, 2 epoch) güçlü TF-IDF taban çizgisini geçemedi. Kendi verimde sıralama farklı: dondurulmuş ResNet18 gömmeleri üzerinde en iyi klasik model RBF SVM 0,951, MLP 0,940, ince ayar ise 0,989. Haber metinlerinde sınıfları ayıran sözcükler TF-IDF'te doğrudan görünürken, yaprak hastalıklarında ayırt edici bilgi ince leke dokusunda olduğu için temsili veriye uyarlamak daha çok kazandırıyor.",
+  "comment": "İnce ayar kendi verimde makro-F1'i dondurulmuş gömme + MLP'ye göre 0,940'tan 0,989'a çıkardı ve en zor sınıf Early blight'ın F1'ini 0,98'e taşıdı. Bunun maliyeti belirgin: 165 bin yerine 11,2 milyon eğitilen parametre ve T4 GPU'da yaklaşık 6,5 dakika eğitim; MLP ise saniyeler içinde CPU'da bitiyor. Hatanın kabaca beşte dördünü kaldırdığı için bu maliyet projemde karşılığını veriyor. Ders verisinde ise ince ayar (1.500 örnek, 2 epoch) güçlü TF-IDF taban çizgisini geçemedi (TF-IDF 0.942, ince ayar 0.925); derin modelin değeri taban çizgisinin ne kadar güçlü olduğuna bağlı. Sonucu, U8'de görüntü sırasının embedding dosyasıyla aynı olduğunu doğrulayıp aynı bölmeyi kullanarak ve test kümesine yalnızca en sonda bir kez bakarak denetledim."
+}

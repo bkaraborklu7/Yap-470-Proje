@@ -1,0 +1,53 @@
+{
+  "method": "SVM (doğrusal / RBF)",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease kopyası; lisans: yazarların Hugging Face sürümüne göre CC BY-SA 3.0, Kaggle'da 'Unknown'; Mohanty, Hughes, Salathé 2016); %70/%10/%20 stratified split, SEED=470 (U2-U5 ile aynı split)",
+  "data_type": "görüntü",
+  "feature_representation": "ImageNet üzerinde pretrained ResNet18'in son classification layer'ı atılarak elde edilen 512 boyutlu embedding (224x224, ImageNet normalizasyonu); StandardScaler yalnızca train'e fit edildi",
+  "n_samples": 16011,
+  "n_classes": 10,
+  "hyperparameters": {
+    "kernel": "rbf",
+    "C": 10.0,
+    "gamma": "scale",
+    "class_weight": "none",
+    "rbf_grid": {
+      "C": [
+        1,
+        10,
+        100
+      ],
+      "gamma": [
+        "scale",
+        0.0005,
+        0.005
+      ]
+    },
+    "linear_grid_C": [
+      0.001,
+      0.01,
+      0.1,
+      1
+    ],
+    "linear_best_C": 0.01,
+    "selection": "validation macro F1; test bir kez kullanıldı"
+  },
+  "metrics": {
+    "val_macro_f1": 0.9513,
+    "val_accuracy": 0.96,
+    "val_auc": 0.9932,
+    "test_macro_f1": 0.9522,
+    "test_accuracy": 0.96,
+    "test_auc": 0.9951,
+    "linear_svm_test_macro_f1": 0.9222,
+    "auc_note": "decision_function skorları softmax ile normalize edilip yalnızca sıralama (AUC) için kullanıldı; olasılık olarak raporlanmadı"
+  },
+  "previous_methods": {
+    "kNN_f1": 0.871,
+    "logistic_regression_f1": 0.925,
+    "decision_tree_f1": 0.566,
+    "rf_f1": 0.792,
+    "gb_f1": 0.91,
+    "note": "hepsi aynı split, test macro F1 (U2-U5)"
+  },
+  "comment": "RBF SVM (C=10, gamma=scale) test macro F1'de 0,952 ile şimdiye kadarki en iyi model oldu: logistic regression 0,925, linear SVM 0,922, gradient boosting 0,910, kNN 0,871, random forest 0,792, decision tree 0,566; linear SVM'in LR ile neredeyse aynı çıkması iki doğrusal sınıflandırıcının bu embedding'lerde aynı sınıra ulaştığını, RBF'nin farkı ise sınıflar arasındaki doğrusal olmayan sınırlardan kazandığını gösteriyor. Büyük gamma (0,005) işe yaramadı: validation macro F1 0,89'a düştü ve train örneklerinin yaklaşık %76'sı destek vektörü oldu, yani model ezberledi; linear SVM'de de C=1'de F1 0,879'a indi. Bir sonucu denetledim: C=10 ile C=100 ve class_weight=none ile balanced birebir aynı sonucu verdi; destek vektörü sayısının da aynı (6304) kalmasından, C=10'da hiçbir örneğin ceza sınırına dayanmadığını, yani bu ayarda C'nin artık etkisiz olduğunu çıkardım. En zor sınıf yine Early blight oldu ama F1'i 0,889'a çıktı (GB 0,819, LR 0,809); proje için ana modeli RBF SVM'e çeviriyorum."
+}

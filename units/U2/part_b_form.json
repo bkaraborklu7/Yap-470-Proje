@@ -1,0 +1,20 @@
+{
+  "assignment": "U2",
+  "method": "kNN + PCA (input to project stage 1)",
+  "dataset": "PlantVillage (Kaggle emmarex/plantdisease sürümü) domates alt kümesi: yaprak görüntüleri, 16.011 örnek, 10 sınıf (9 hastalık + sağlıklı; sınıf başına 373-3.208 görüntü)",
+  "feature_extraction": "ImageNet üzerinde önceden eğitilmiş ResNet18'in son sınıflandırma katmanı atılarak elde edilen 512 boyutlu gömme (224x224 yeniden boyutlandırma, ImageNet normalizasyonu)",
+  "split": "%70/%10/%20 eğitim/doğrulama/test, sınıfa göre tabakalı, SEED=470; ölçekleyici ve PCA yalnızca eğitime uyduruldu, k doğrulama macro F1'ine göre seçildi, test kümesi bir kez kullanıldı",
+  "metrics": {
+    "f1_macro": 0.8714,
+    "accuracy": 0.891,
+    "roc_auc": 0.987
+  },
+  "hyperparameters": {
+    "feature_dimension": 512,
+    "pca_components": 172,
+    "best_k": 9,
+    "weights": "uniform",
+    "scaling": "standard"
+  },
+  "comment": "Sınıflar 373 ile 3.208 örnek arasında dengesiz olduğu için doğruluk yerine macro F1 seçtim. ResNet18 gömmeleri (512 boyut) ölçeklenip %90 varyans için 172 bileşene indirildi; doğrulamada en iyi k=9 çıktı (macro F1 0,855), büyük k'larda skor düştü (k=131'de 0,756) ve en büyük düşüş Early blight sınıfında oldu (0,658 → 0,328). Bank Marketing'in aksine ölçekleme burada fark yaratmadı (ham 0,856, ölçekli 0,847, ölçekli+PCA 0,855), PCA ise skoru düşürmeden boyutu üçte bire indirdi; bu farklar tek bir doğrulama bölmesinde ~0,01 olduğu için gürültü sınırında kalıyor. Küçük sınıflar büyük k'dan daha çok etkilendi ama Early blight en çok düştüğü için sınıf boyutu tek açıklama değil, görsel benzerlik de olabilir (karışıklık matrisiyle denemedim)."
+}

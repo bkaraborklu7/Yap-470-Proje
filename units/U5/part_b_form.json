@@ -1,0 +1,101 @@
+{
+  "assignment": "U5",
+  "method": "random forest and gradient boosting (project stage 2 comparison table)",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease kopyası; lisans: yazarların Hugging Face sürümüne göre CC BY-SA 3.0, Kaggle'da 'Unknown'; Mohanty, Hughes, Salathé 2016): yaprak görüntüleri, 16.011 örnek, 10 sınıf (373-3.208, yaklaşık 8,6 kat dengesizlik)",
+  "feature_extraction": "ImageNet üzerinde pretrained ResNet18'in son classification layer'ı atılarak elde edilen 512 boyutlu embedding (224x224, ImageNet normalizasyonu); tree tabanlı modeller için scaling yapılmadı",
+  "split": "%70/%10/%20 train/validation/test, sınıfa göre stratified, SEED=470 (U2-U4 ile aynı split); n_estimators, learning rate ve iterasyon sayısı validation macro F1'e göre seçildi, test bir kez kullanıldı",
+  "metrics": {
+    "rf": {
+      "f1_macro": 0.7923,
+      "roc_auc": 0.9861
+    },
+    "gb": {
+      "f1_macro": 0.9101,
+      "roc_auc": 0.9953
+    }
+  },
+  "comparison": {
+    "knn": 0.871,
+    "logistic": 0.925,
+    "tree": 0.566,
+    "rf": 0.7923,
+    "gb": 0.9101
+  },
+  "hyperparameters": {
+    "rf_n_estimators": 200,
+    "gb_learning_rate": 0.3,
+    "gb_max_iter": 260,
+    "class_weight": "none",
+    "comparison_metric": "test macro F1 (aynı split, aynı test seti)",
+    "rf_oob_vs_val_f1_macro": {
+      "50": {
+        "oob": 0.7183,
+        "val": 0.7564
+      },
+      "100": {
+        "oob": 0.7606,
+        "val": 0.7707
+      },
+      "200": {
+        "oob": 0.788,
+        "val": 0.7874
+      },
+      "400": {
+        "oob": 0.7946,
+        "val": 0.7853
+      }
+    },
+    "gb_learning_rates_tried": [
+      0.1,
+      0.3
+    ],
+    "gb_iterations_tried": "20-300 (her 20'de staged_predict_proba)",
+    "train_time_s": {
+      "rf": 44.4,
+      "gb": 74.6
+    },
+    "per_class_f1_test": {
+      "Tomato_Bacterial_spot": {
+        "rf": 0.882,
+        "gb": 0.952
+      },
+      "Tomato_Early_blight": {
+        "rf": 0.445,
+        "gb": 0.819
+      },
+      "Tomato_Late_blight": {
+        "rf": 0.883,
+        "gb": 0.945
+      },
+      "Tomato_Leaf_Mold": {
+        "rf": 0.802,
+        "gb": 0.898
+      },
+      "Tomato_Septoria_leaf_spot": {
+        "rf": 0.843,
+        "gb": 0.908
+      },
+      "Tomato_Spider_mites_Two_spotted_spider_mite": {
+        "rf": 0.846,
+        "gb": 0.922
+      },
+      "Tomato__Target_Spot": {
+        "rf": 0.759,
+        "gb": 0.85
+      },
+      "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+        "rf": 0.954,
+        "gb": 0.979
+      },
+      "Tomato__Tomato_mosaic_virus": {
+        "rf": 0.558,
+        "gb": 0.867
+      },
+      "Tomato_healthy": {
+        "rf": 0.951,
+        "gb": 0.961
+      }
+    }
+  },
+  "comment": "Ensemble'lar tek decision tree'yi açık farkla geçti (U4, test macro F1 0,566): random forest 0,792, gradient boosting 0,910; GB kNN'i (0,871) de geçti ama logistic regression'ın (0,925) biraz gerisinde kaldı, bu yüzden projede ana model olarak LR'yi koruyorum. RF'nin zayıf kalmasını, bağımsız tree'lerin ortalamasının varyansı azaltıp her split'te tek bir embedding boyutuna bakmaktan gelen bias'ı düzeltmemesine; GB'nin ise her turda önceki hataları hedefleyerek birçok boyutun katkısını adım adım toplamasına bağlıyorum. Bank Marketing'den farklı olarak GB'de overfitting görmedim: lr=0,3'te validation macro F1 120. iterasyondan sonra 0,904-0,906'da düz kaldı; lr=0,1 ise 300. iterasyonda hâlâ yükseliyordu, süre kısıtı nedeniyle (10 sınıf için her iterasyonda 10 tree, yaklaşık 4 dakika) lr=0,03'ü ve daha uzun eğitimi denemedim. OOB'nin bedava validation olduğunu kendi verimde denetledim: 200 tree'de OOB macro F1 0,788, validation 0,787 çıktı. Sınıf bazında en büyük fark Early blight'ta oldu (RF 0,445, GB 0,819); bu sınıfta GB, U3'teki LR'yi (0,809) de geçti."
+}

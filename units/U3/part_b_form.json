@@ -1,0 +1,25 @@
+{
+  "assignment": "U3",
+  "method": "logistic regression (comparison with kNN)",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease kopyası; lisans: yazarların Hugging Face sürümüne göre CC BY-SA 3.0, Kaggle'da 'Unknown'; Mohanty, Hughes, Salathé 2016): yaprak görüntüleri, 16.011 örnek, 10 sınıf (373-3.208, yaklaşık 8,6 kat dengesizlik)",
+  "feature_extraction": "ImageNet üzerinde önceden eğitilmiş ResNet18'in son sınıflandırma katmanı atılarak elde edilen 512 boyutlu gömme (224x224, ImageNet normalizasyonu)",
+  "split": "%70/%10/%20 eğitim/doğrulama/test, sınıfa göre tabakalı, SEED=470 (U2 ile aynı bölme); ölçekleyici ve PCA yalnızca eğitime uyduruldu, C doğrulama macro F1'ine göre seçildi, test bir kez kullanıldı",
+  "metrics": {
+    "f1_macro": 0.9247,
+    "accuracy": 0.9372,
+    "roc_auc": 0.9964
+  },
+  "hyperparameters": {
+    "lam_or_C": {
+      "C": 0.01,
+      "lam": 0.00892299
+    },
+    "scaling": "standard",
+    "knn_f1_comparison": {
+      "logreg_test_f1_macro": 0.9247,
+      "knn_test_f1_macro": 0.8714,
+      "knn_setup": "standard + PCA %90 (172 bileşen) + k=9 (U2)"
+    }
+  },
+  "comment": "Lojistik regresyon (C=0,01) test macro F1'de 0,925 ile kNN'yi (k=9, 0,871) 0,053 farkla geçti ve 10 sınıfın hepsinde daha iyiydi; en büyük kazanç kNN'nin zorlandığı Early blight (0,658 → 0,809) ve Target Spot (0,738 → 0,881) sınıflarında oldu. Bank Marketing'de düzenlileştirme işe yaramazken (BEST_LAM=0, 31 bin satıra 50 öznitelik) burada 11 bin satıra 512 öznitelik olduğu için gerekli çıktı: C=10'da eğitim F1 1,000 iken doğrulama 0,916'ya düştü (aşırı öğrenme), C=0,001'de doğrulama 0,894'te kaldı (eksik öğrenme). LR'nin önde olmasını, kNN'nin bütün boyutlara eşit ağırlık verirken LR'nin sınıfı ayıran boyutları öğrenmesine bağlıyorum, ancak bunu ayrıca ölçmedim. Karşılaştırmanın adil olduğunu denetlemek için kNN'yi aynı bölmede yeniden kurdum ve U2'deki sonucu (doğrulama 0,855, test 0,871) birebir yeniden ürettim. Veriye özgü bir zorluk olarak, yazarların uyarısına göre aynı yaprağın birden fazla görüntüsü eğitim ve teste dağılmış olabilir ve görüntüler düz laboratuvar zemininde çekilmiştir; çok yüksek AUC (0,996) bu nedenle iyimser olabilir, bunu sonraki haftalarda leaf_id ile gruplu bölmeyle test etmeyi planlıyorum."
+}

@@ -1,0 +1,121 @@
+{
+  "project_stage": "aşama 3: tam PyTorch MLP hiperparametre araması",
+  "dataset": "PlantVillage domates alt kümesi (Kaggle emmarex/plantdisease; Hughes ve Salathé 2015, CC BY-SA 3.0): 16.011 görüntü, 10 sınıf; U2-U7 ile aynı %70/%10/%20 stratified split, SEED=470 (11.207 / 1.601 / 3.203)",
+  "data_type": "görüntü (RGB yaprak fotoğrafları)",
+  "feature_representation": "MLP: ImageNet'te önceden eğitilmiş ResNet18'in 512 boyutlu dondurulmuş embedding'i (StandardScaler yalnızca train'e fit). CNN: ham görüntüler 224x224, ResNet18 ince ayarı",
+  "class_weight_used": false,
+  "hyperparameter_search": [
+    {
+      "hidden": [
+        128,
+        64
+      ],
+      "dropout": 0.0,
+      "lr": 0.001,
+      "class_weight": false,
+      "epochs": 12,
+      "best_epoch": 7,
+      "val_macro_f1": 0.9325
+    },
+    {
+      "hidden": [
+        128,
+        64
+      ],
+      "dropout": 0.2,
+      "lr": 0.001,
+      "class_weight": false,
+      "epochs": 11,
+      "best_epoch": 6,
+      "val_macro_f1": 0.939
+    },
+    {
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.2,
+      "lr": 0.001,
+      "class_weight": false,
+      "epochs": 15,
+      "best_epoch": 10,
+      "val_macro_f1": 0.9398
+    },
+    {
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.3,
+      "lr": 0.0005,
+      "class_weight": false,
+      "epochs": 15,
+      "best_epoch": 10,
+      "val_macro_f1": 0.9364
+    },
+    {
+      "hidden": [
+        64,
+        32
+      ],
+      "dropout": 0.2,
+      "lr": 0.001,
+      "class_weight": false,
+      "epochs": 17,
+      "best_epoch": 12,
+      "val_macro_f1": 0.9388
+    },
+    {
+      "hidden": [
+        128,
+        64
+      ],
+      "dropout": 0.2,
+      "lr": 0.01,
+      "class_weight": false,
+      "epochs": 9,
+      "best_epoch": 4,
+      "val_macro_f1": 0.8813
+    },
+    {
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.2,
+      "lr": 0.001,
+      "class_weight": true,
+      "epochs": 10,
+      "best_epoch": 5,
+      "val_macro_f1": 0.9362
+    }
+  ],
+  "best": {
+    "hidden": [
+      256,
+      128
+    ],
+    "dropout": 0.2,
+    "lr": 0.001,
+    "epochs": 15,
+    "best_epoch": 10,
+    "early_stopping_patience": 5,
+    "val_macro_f1": 0.9398,
+    "val_accuracy": 0.9513,
+    "test_macro_f1": 0.9428,
+    "n_parameters": 165514
+  },
+  "cnn_if_image_project": {
+    "architecture": "ResNet18 (ImageNet önceden eğitilmiş), tüm katmanlar ince ayar, fc -> 10 sınıf; AdamW (gövde lr 1e-4, fc lr 1e-3, weight decay 1e-4), batch 64, veri artırma (RandomResizedCrop 0.8-1.0, yatay/dikey çevirme, ColorJitter 0.2), erken durdurma val loss patience 2, en çok 6 epoch (en iyi epoch 4)",
+    "val_macro_f1": 0.9894,
+    "val_accuracy": 0.9894,
+    "test_macro_f1": 0.99,
+    "n_parameters": 11181642
+  },
+  "previous_best_classical": {
+    "method": "RBF SVM (U6, C=10, gamma=scale)",
+    "val_macro_f1": 0.9513,
+    "test_macro_f1": 0.9522
+  },
+  "comment": "Dondurulmuş ResNet18 embedding'leri üzerinde en iyi MLP (256-128, dropout 0,2, lr 0,001) val macro F1 0,940 / test 0,943 ile RBF SVM'in (0,951) altında kaldı; dropout 0,0'dan 0,2'ye çıkınca 0,933'ten 0,939'a yükseldi, lr 0,01 ise kararsız eğitimle 0,881'e düştü. class_weight='balanced' sonucu 0,940'tan 0,936'ya düşürdü, çünkü hatalar dengesizlikten değil Early blight ile Target spot gibi görsel olarak benzer sınıflardan geliyor; bu yüzden kullanmadım. ResNet18'i görüntülerin kendisi üzerinde ince ayarlamak val macro F1'i 0,989'a, testi 0,990'a çıkardı ve en zor sınıf Early blight'ın F1'i 0,889'dan 0,98'e yükseldi; yani darboğaz sınıflandırıcı değil dondurulmuş öznitelikti. Sonuçları, görüntü sırasının embedding dosyasıyla aynı olduğunu üç örnekte embedding farkının 1e-5 düzeyinde çıkmasıyla doğrulayarak (yani bölme önceki haftalarla aynı), MLP parametre sayısını elle hesaplayıp (165.514) çıktıyla karşılaştırarak ve test kümesine yalnızca en sonda bir kez bakarak denetledim; aynı yaprağın farklı fotoğrafları bölmeler arasına dağılmış olabileceği için test skorları biraz iyimser olabilir."
+}

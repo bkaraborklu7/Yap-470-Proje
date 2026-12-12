@@ -1,0 +1,137 @@
+{
+ "source": "final/final_rapor_ek.ipynb, cell 3 (re-trained ResNet18, test set, rows = true class, columns = predicted class)",
+ "classes": [
+  "Bacterial spot",
+  "Early blight",
+  "Late blight",
+  "Leaf mold",
+  "Septoria leaf spot",
+  "Spider mites",
+  "Target spot",
+  "YLCV",
+  "Mosaic virus",
+  "Healthy"
+ ],
+ "confusion_test": [
+  [
+   419,
+   0,
+   2,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0
+  ],
+  [
+   3,
+   195,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   2,
+   379,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1,
+   0,
+   189,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   1,
+   0,
+   353,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   334,
+   0,
+   0,
+   1,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   274,
+   0,
+   0,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   642,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   75,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   317
+  ]
+ ]
+}
